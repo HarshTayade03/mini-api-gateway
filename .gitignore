@@ -1,3 +1,8 @@
 .venv/
 README.md
-.pycache/
+__pycache__/
+.env
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.python-version
