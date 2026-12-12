@@ -7,9 +7,9 @@ from api_gateway.config import settings
 router = APIRouter(tags=["System"])
 
 
-@router.get("/")
+@router.get("/health")
 async def root() -> dict[str, str]:
-    return {"message": "Hello World"}
+    return {"status": "ok"}
 
 
 @router.get("/config")

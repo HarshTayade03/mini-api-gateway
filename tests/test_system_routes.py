@@ -3,14 +3,6 @@ from fastapi.testclient import TestClient
 from api_gateway.main import app
 
 
-def test_root_route_returns_hello_message() -> None:
-    with TestClient(app) as client:
-        response = client.get("/")
-
-    assert response.status_code == 200
-    assert response.json() == {"message": "Hello World"}
-
-
 def test_config_route_returns_configured_ports_and_urls() -> None:
     with TestClient(app) as client:
         response = client.get("/config")
@@ -27,3 +19,10 @@ def test_config_route_returns_configured_ports_and_urls() -> None:
     assert config["PRODUCT_SERVICE_URL"] == (
         f"http://localhost:{config['PRODUCT_SERVICE_PORT']}"
     )
+
+
+def test_health_route_returns_ok_status() -> None:
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
