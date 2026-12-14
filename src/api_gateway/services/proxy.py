@@ -7,6 +7,7 @@ from fastapi import HTTPException
 
 
 async def forward_request(
+    client: httpx.AsyncClient,
     service_url: str,
     path: str,
     method: str,
@@ -17,16 +18,13 @@ async def forward_request(
     url = f"{service_url.rstrip('/')}/{path.lstrip('/')}"
 
     try:
-        async with httpx.AsyncClient(timeout=10.0) as client:
-            response = await client.request(
-                method=method,
-                url=url,
-                params=params,
-                content=body,
-                headers=headers,
-            )
-
-            return response
+        return await client.request(
+            method=method,
+            url=url,
+            params=params,
+            content=body,
+            headers=headers,
+        )
 
     except httpx.TimeoutException:
         raise HTTPException(status_code=504, detail="Microservice timeout")
