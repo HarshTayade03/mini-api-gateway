@@ -30,6 +30,11 @@ def create_service_router(
 
     @router.api_route("/{path:path}", methods=ALLOWED_METHODS)
     async def proxy_route(path: str, request: Request) -> Response:
+        headers = _pick_headers(request.headers, FORWARDED_REQUEST_HEADERS)
+        request_id = getattr(request.state, "request_id", None)
+        if isinstance(request_id, str):
+            headers["x-request-id"] = request_id
+
         response = await forward_request(
             client=request.app.state.http_client,
             service_url=service_url,
@@ -37,7 +42,7 @@ def create_service_router(
             method=request.method,
             params=dict(request.query_params),
             body=await request.body(),
-            headers=_pick_headers(request.headers, FORWARDED_REQUEST_HEADERS),
+            headers=headers,
         )
 
         return Response(
